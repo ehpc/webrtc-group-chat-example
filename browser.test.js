@@ -23,9 +23,19 @@ async function run() {
     page.on('requestfailed', (request) => console.error('request failed:', request.url(), request.failure()));
   });
   await Promise.all([first.goto('http://127.0.0.1:8080/'), second.goto('http://127.0.0.1:8080/')]);
-  await Promise.all([first, second].map((page) => page.waitForFunction(() => {
+  await Promise.all([first, second].map((page) => page.waitForFunction(async () => {
     const ids = Object.keys(peers);
-    return ids.length === 1 && signaling_socket.connected && peers[ids[0]].connectionState === 'connected' && peers[ids[0]].localDescription && peers[ids[0]].remoteDescription && peer_media_elements[ids[0]];
+    if (ids.length !== 1 || !signaling_socket.connected || !peer_media_elements[ids[0]]) return false;
+    const peer = peers[ids[0]];
+    if (peer.connectionState !== 'connected' || !peer.localDescription || !peer.remoteDescription) return false;
+    const stats = await peer.getStats();
+    let successfulPair = false;
+    let receivedMedia = false;
+    stats.forEach((stat) => {
+      if (stat.type === 'candidate-pair' && stat.state === 'succeeded' && stats.has(stat.localCandidateId) && stats.has(stat.remoteCandidateId)) successfulPair = true;
+      if (stat.type === 'inbound-rtp' && stat.packetsReceived > 0) receivedMedia = true;
+    });
+    return successfulPair && receivedMedia;
   }, { timeout: 15000, polling: 100 })));
 }
 
