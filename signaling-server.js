@@ -12,7 +12,7 @@ var http = require('http');
 var bodyParser = require('body-parser')
 var main = express()
 var server = http.createServer(main)
-var io  = require('socket.io').listen(server);
+var io = new (require('socket.io').Server)(server);
 //io.set('log level', 2);
 
 server.listen(PORT, null, function() {
