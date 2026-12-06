@@ -17,11 +17,16 @@ async function run() {
   });
   const first = await browser.newPage();
   const second = await browser.newPage();
+  [first, second].forEach((page) => {
+    page.on('console', (message) => console.log('browser:', message.text()));
+    page.on('pageerror', (error) => console.error('browser error:', error));
+    page.on('requestfailed', (request) => console.error('request failed:', request.url(), request.failure()));
+  });
   await Promise.all([first.goto('http://127.0.0.1:8080/'), second.goto('http://127.0.0.1:8080/')]);
   await Promise.all([first, second].map((page) => page.waitForFunction(() => {
     const ids = Object.keys(peers);
     return ids.length === 1 && peers[ids[0]].connectionState === 'connected' && peer_media_elements[ids[0]];
-  }, { timeout: 30000 })));
+  }, { timeout: 15000 })));
 }
 
 run().then(async () => {
