@@ -17,7 +17,7 @@ function event(socket, name) {
 }
 
 async function connect() {
-  const socket = io('http://127.0.0.1:8080', { forceNew: true, reconnection: false });
+  const socket = io('http://127.0.0.1:8080', { forceNew: true, reconnection: false, transports: ['websocket'] });
   clients.push(socket);
   await new Promise((resolve, reject) => {
     socket.once('connect', resolve);
