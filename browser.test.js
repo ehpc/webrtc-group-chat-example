@@ -25,7 +25,7 @@ async function run() {
   await Promise.all([first.goto('http://127.0.0.1:8080/'), second.goto('http://127.0.0.1:8080/')]);
   await Promise.all([first, second].map((page) => page.waitForFunction(() => {
     const ids = Object.keys(peers);
-    return ids.length === 1 && peers[ids[0]].connectionState === 'connected' && peer_media_elements[ids[0]];
+    return ids.length === 1 && signaling_socket.connected && peers[ids[0]].localDescription && peers[ids[0]].remoteDescription && peer_media_elements[ids[0]];
   }, { timeout: 15000 })));
 }
 
