@@ -8,9 +8,9 @@
   "dependencies": {
     "body-parser": "^1.15.2",
     "express": "^4.14.0",
-    "socket.io": "^2.5.1"
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "socket.io-client": "2.5.0"
+    "socket.io-client": "4.8.4"
   }
 }
